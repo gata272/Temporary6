@@ -6,10 +6,15 @@ import UIKit
 enum Theme {
     static let accent = Color(red: 0.780, green: 0.243, blue: 0.114) // 朱色
     static let accentSoft = accent.opacity(0.12)
+    /// 全曲制覇（100%）のときだけ使う深緑。意味のある色なので例外として1つ。
+    static let complete = Color(red: 0.118, green: 0.373, blue: 0.243)
+    /// 一覧の制覇率バー用。朱色は詳細の大きなバーだけに残し、一覧では競合させない。
+    static let barNeutral = Color.primary.opacity(0.45)
 
     static let spaceS: CGFloat = 8
     static let spaceM: CGFloat = 16
     static let spaceL: CGFloat = 24
+    static let spaceXL: CGFloat = 40
 
     /// 紙色（ライト）/ 墨に近い暗色（ダーク）
     static let pageBackground = Color(uiColor: UIColor { trait in
@@ -34,9 +39,9 @@ struct Card<Content: View>: View {
             .padding(Theme.spaceM)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.cardBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(Theme.line, lineWidth: 1)
             )
     }
@@ -68,6 +73,7 @@ struct InfoRow: View {
             Spacer()
             Text(value)
                 .multilineTextAlignment(.trailing)
+                .monospacedDigit()
                 .textSelection(.enabled)
         }
         .font(.subheadline)
@@ -96,6 +102,35 @@ enum Format {
 
     static func percent(_ ratio: Double) -> String {
         String(format: "%.1f%%", ratio * 100)
+    }
+
+    /// 桁区切り付きの件数（例: 145,432）。
+    static func count(_ n: Int) -> String {
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
+}
+
+/// 制覇率バー。溝は沈んだ無彩色、塗りは呼び出し側が色を決める
+/// （一覧は無彩色、詳細だけ朱色、100%は深緑）。
+struct CompletionBar: View {
+    let ratio: Double
+    let color: Color
+    var height: CGFloat = 6
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.primary.opacity(0.08))
+                Capsule().fill(color)
+                    .frame(width: geo.size.width * min(max(ratio, 0), 1))
+            }
+        }
+        .frame(height: height)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: ratio)
+        .accessibilityHidden(true)
     }
 }
 

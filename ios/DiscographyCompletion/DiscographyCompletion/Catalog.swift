@@ -7,6 +7,14 @@ struct CatalogTrack: Identifiable, Codable, Sendable {
     var artist: String
     var title: String
     var collection: String
+    /// 発売日（ISO8601文字列）。旧キャッシュには無いので任意項目。
+    var releaseDate: String? = nil
+
+    /// 発売年。取れなければ nil。
+    var releaseYear: Int? {
+        guard let releaseDate, releaseDate.count >= 4 else { return nil }
+        return Int(releaseDate.prefix(4))
+    }
 }
 
 enum CatalogClient {
@@ -37,7 +45,8 @@ enum CatalogClient {
             guard normalizedArtist == target || normalizedArtist.contains(target)
                     || target.contains(normalizedArtist) else { continue }
             let track = CatalogTrack(artist: artistName, title: name,
-                                     collection: item["collectionName"] as? String ?? "")
+                                     collection: item["collectionName"] as? String ?? "",
+                                     releaseDate: item["releaseDate"] as? String)
             let dedupeKey = normalize(name)
             if seen.insert(dedupeKey).inserted {
                 tracks.append(track)
@@ -84,8 +93,12 @@ enum CatalogCache {
     private static let fileName = "catalog-cache.json"
 
     static func load(artist: String) -> [CatalogTrack]? {
-        let all = DocStore.load([String: [CatalogTrack]].self, from: fileName) ?? [:]
-        return all[artist]
+        loadAll()[artist]
+    }
+
+    /// 一覧の制覇率バー用に、全アーティスト分をまとめて読む。
+    static func loadAll() -> [String: [CatalogTrack]] {
+        DocStore.load([String: [CatalogTrack]].self, from: fileName) ?? [:]
     }
 
     static func save(artist: String, tracks: [CatalogTrack]) {
