@@ -12,14 +12,14 @@
 --glass:rgb(255 255 255/.55); --glass-line:rgb(255 255 255/.65);
 --glass-hi:rgb(255 255 255/.8);
 --shadow:0 12px 32px rgb(60 45 25/.14),0 2px 8px rgb(60 45 25/.08);
---ease:cubic-bezier(.32,.72,.24,1);
+--ease:cubic-bezier(.32,.72,.24,1); --bar:rgb(28 26 23/.32);
 }
 @media (prefers-color-scheme:dark){
 :root{ --bg:#16140f; --surface:#201d17; --ink:#f0ece2; --muted:#a39c8d;
 --surface-2:#2a261e; --line:rgb(240 236 226/.1); --accent:#e05a35; --accent-soft:#3a241c; --done:#7fae94;
 --glass:rgb(44 40 32/.55); --glass-line:rgb(255 255 255/.14);
 --glass-hi:rgb(255 255 255/.22);
---shadow:0 12px 32px rgb(0 0 0/.45),0 2px 8px rgb(0 0 0/.3);}
+--shadow:0 12px 32px rgb(0 0 0/.45),0 2px 8px rgb(0 0 0/.3); --bar:rgb(240 236 226/.38);}
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -28,7 +28,7 @@ button:active,.dock a:active{transform:none}}
 @media (prefers-reduced-transparency:reduce){
 .dock,.seg{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
 @supports not (backdrop-filter:blur(1px)){ .dock,.seg{background:var(--surface)}}
-body{margin:0;background:var(--bg);color:var(--ink);
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);
 font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
 line-height:1.7;font-size:16px;font-variant-numeric:tabular-nums}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
@@ -37,8 +37,8 @@ radial-gradient(560px 380px at 85% -5%, rgb(199 62 29/.10), transparent 65%),
 radial-gradient(640px 440px at -10% 30%, rgb(214 164 65/.10), transparent 65%)}
 .wrap{max-width:880px;margin:0 auto;padding:40px 24px 128px}
 header{padding-bottom:8px}
-h1{font-size:34px;line-height:1.25;margin:0;font-weight:600;letter-spacing:-.01em}
-.lede{color:var(--muted);margin:16px 0 0;max-width:38em}
+h1{text-wrap:balance;font-size:34px;line-height:1.25;margin:0;font-weight:600;letter-spacing:-.01em}
+.lede{text-wrap:pretty;color:var(--muted);margin:16px 0 0;max-width:38em}
 .note{font-size:13px;color:var(--muted);margin:8px 0 0;max-width:42em}
 section{margin-top:40px}
 h2{font-size:20px;margin:0 0 8px;line-height:1.4;font-weight:600;letter-spacing:-.01em}
@@ -61,14 +61,14 @@ box-shadow:inset 0 1px 0 rgb(255 255 255/.45),inset 0 -1px 0 rgb(0 0 0/.12),
 button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
 button.small{min-height:44px;padding:4px 16px;font-size:14px}
 input[type=text],select,textarea{font:inherit;color:var(--ink);background:var(--surface-2);
-border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px}
-textarea{width:100%;line-height:1.6;resize:vertical}
+border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px;font-size:16px}
+textarea{width:100%;line-height:1.6;resize:vertical;overscroll-behavior:contain}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row.spread{justify-content:space-between}
 .progress{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:16px 0 8px;display:none}
 .progress.on{display:block}
-.progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width.25s var(--ease)}
+.progress i{display:block;height:100%;width:100%;background:var(--accent);border-radius:999px;transform:scaleX(0);transform-origin:left;transition:transform.25s var(--ease)}
 .status{font-size:14px;color:var(--muted);min-height:1.7em;margin:8px 0 0}
 .status.err{color:var(--accent)}
 .stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin:16px 0 0;font-size:14px;color:var(--muted)}
@@ -85,12 +85,12 @@ box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgb(255 255 255/.12),
 font-weight:500;transition:background.2s var(--ease),color.2s var(--ease),transform.15s var(--ease)}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;
 box-shadow:0 1px 4px rgb(60 45 25/.14),inset 0 1px 0 rgb(255 255 255/.7)}
-ul.artists{list-style:none;margin:0;padding:0 16px;background:var(--surface);
+ul.artists{list-style:none;margin:0;padding:0;background:var(--surface);
 border:1px solid var(--line);border-radius:20px}
 ul.artists li{border-bottom:1px solid var(--line)}
 ul.artists li:last-child{border-bottom:0}
 .artist{display:grid;grid-template-columns:1fr auto;gap:8px 16px;width:100%;text-align:left;
-border:0;border-radius:0;background:transparent;padding:16px 8px;min-height:44px}
+border:0;border-radius:0;background:transparent;padding:16px;min-height:44px}
 .artist{transition:background.15s var(--ease)}
 .artist:active{transform:none;background:var(--surface-2)}
 .artist .name{font-size:17px;font-weight:600}
@@ -99,21 +99,25 @@ border:0;border-radius:0;background:transparent;padding:16px 8px;min-height:44px
 .artist .rate small{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .bar{grid-column:1/-1;height:6px;border-radius:999px;background:var(--surface-2);
 box-shadow:inset 0 1px 2px rgb(28 26 23/.08);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);border-radius:999px;
-box-shadow:inset 0 1px 0 rgb(255 255 255/.35);transition:width.4s var(--ease)}
+.bar i{display:block;height:100%;width:100%;background:var(--bar);border-radius:999px;
+box-shadow:inset 0 1px 0 rgb(255 255 255/.35);transform:scaleX(0);transform-origin:left;transition:transform.4s var(--ease)}
+.detailbar i{background:var(--accent)}
 .bar.full i{background:var(--done)}
 .detailbar{height:8px;margin:8px 0 16px}
 .detail{border-top:1px solid var(--line);padding-top:24px}
 .big{font-size:48px;font-weight:600;line-height:1.15;letter-spacing:-.02em;margin:16px 0 0}
 .big small{font-size:16px;color:var(--muted);font-weight:400}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th,td{text-align:left;padding:8px}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+th,td{border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:400;font-size:12px}
 td.num,th.num{text-align:right;white-space:nowrap}
 ul.tracks{list-style:none;margin:0;padding:8px 16px;background:var(--surface);
 border:1px solid var(--line);border-radius:20px}
 ul.tracks li:last-child{border-bottom:0}
-ul.tracks li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px;
+ul.tracks li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;
 border-bottom:1px solid var(--line);font-size:15px}
 ul.tracks .alb{color:var(--muted);font-size:12px}
 ul.tracks .plays{color:var(--muted);font-size:13px;white-space:nowrap}
@@ -139,6 +143,12 @@ transition:background.2s var(--ease),transform.15s var(--ease)}
 .dock svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;
 stroke-linecap:round;stroke-linejoin:round;flex:none}
 .dock .sum{color:var(--muted);font-size:13px;padding:0 12px;white-space:nowrap}
+@media (hover:hover){
+button:hover{background:var(--surface-2)}
+button.primary:hover{background:rgb(199 62 29/.92)}
+.artist:hover{background:var(--surface-2)}
+.dock a:hover{background:rgb(255 255 255/.35)}
+}
 @media (max-width:560px){
 .wrap{padding:24px 16px 128px}
 h1{font-size:30px}.big{font-size:40px}
@@ -180,7 +190,7 @@ h1{font-size:30px}.big{font-size:40px}
 
 <section id="list">
 <h2>2. アーティストごとの制覇率</h2>
-<p class="sub" id="listSub">カタログ未取得のアーティストは、行を選んで取得してください。取得結果はこの端末に保存され、再取得は手動です。</p>
+<p class="sub" id="listSub">行を選ぶと詳細と未聴曲が出ます。取得したカタログはこの端末に保存され、再取得は手動です。</p>
 <div class="controls">
 <label class="check"><input type="checkbox" id="mergeToggle" checked>バージョン違い（Live / Remaster / Acoustic等）を同一曲とみなす</label>
 </div>
@@ -195,18 +205,18 @@ h1{font-size:30px}.big{font-size:40px}
 </div>
 <ul class="artists" id="artistList"></ul>
 <form id="addForm" class="row" style="margin-top:24px">
-<input type="text" id="addName" placeholder="アーティストを追加" aria-label="追加するアーティスト名" style="flex:1;min-width:180px">
-<button type="submit">追加</button>
+<input type="text" id="addName" placeholder="例: ヨルシカ" aria-label="追加するアーティスト名" style="flex:1;min-width:180px">
+<button type="submit">アーティストを追加</button>
 </form>
 </section>
 
 <section id="detail" class="detail" hidden>
 <div class="row spread">
 <h2 id="dName" style="margin:0"></h2>
-<button class="ghost small" id="dClose" type="button">閉じる</button>
+<button class="ghost small" id="dClose" type="button">詳細を閉じる</button>
 </div>
 <p class="big"><span id="dRate">—</span> <small id="dCounts"></small></p>
-<div class="bar detailbar" id="dBar" aria-hidden="true"><i style="width:0%"></i></div>
+<div class="bar detailbar" id="dBar" aria-hidden="true"><i></i></div>
 <p class="status" id="dStatus" role="status"></p>
 
 <h3>カタログ</h3>
@@ -216,7 +226,7 @@ h1{font-size:30px}.big{font-size:40px}
 <option value="standard" selected>標準（アルバム＋人気曲）</option>
 <option value="full">完全（シングル含む全作品）</option>
 </select>
-<button id="cancelBtn" type="button" hidden>中止</button>
+<button id="cancelBtn" type="button" hidden>取得を中止</button>
 </div>
 <p class="note">標準はアルバム（4曲以上）と人気曲200曲、完全はシングルのカップリングまで含めます。完全は作品数だけ通信するので時間がかかります。取得済みの場合は再取得になります。</p>
 <div class="progress" id="fetchProgress"><i></i></div>
@@ -249,7 +259,7 @@ h1{font-size:30px}.big{font-size:40px}
 <div id="tabBody" style="margin-top:16px"></div>
 <div class="row" style="margin-top:16px">
 <button id="exportTxt" type="button">未聴曲をテキストで保存</button>
-<button id="exportCsv" type="button">CSVで保存</button>
+<button id="exportCsv" type="button">未聴曲をCSVで保存</button>
 <button id="copyUnheard" type="button">未聴曲をコピー</button>
 </div>
 
@@ -257,13 +267,13 @@ h1{font-size:30px}.big{font-size:40px}
 <summary>このアーティストの管理</summary>
 <div class="row" style="margin-top:8px">
 <button id="resetCatalog" type="button">カタログを消す</button>
-<button id="removeArtist" type="button">一覧から削除</button>
+<button id="removeArtist" type="button">このアーティストを削除</button>
 </div>
 </details>
 </section>
 
 <footer>
-カタログ: iTunes Search API（Apple Music 日本）。同名アーティストがいる場合は取得時に候補から選んでください。ボカロ曲などYouTube先行・未配信の曲はカタログに入らないことがあります。
+同名アーティストがいる場合は取得時に候補から選んでください。ボカロ曲などYouTube先行・未配信の曲はカタログに入らないことがあります。
 </footer>
 </div>
 
@@ -441,8 +451,8 @@ const rate = r && r.rate!== null? Math.round(r.rate * 100) + "%": "—";
 const width = r && r.rate!== null? Math.round(r.rate * 100): 0;
 return `<li><button type="button" class="artist" data-name="${esc(a.name)}">
 <span><span class="name">${esc(a.name)}</span><br><span class="meta">${esc(meta)}</span></span>
-<span class="rate">${rate}<small>制覇率</small></span>
-<span class="bar${width===100?" full":""}" aria-hidden="true"><i style="width:${width}%"></i></span>
+<span class="rate">${rate}</span>
+<span class="bar${width===100?" full":""}" aria-hidden="true"><i style="transform:scaleX(${r && r.rate!== null? r.rate: 0})"></i></span>
 </button></li>`;
 }).join("");
 for (const btn of document.querySelectorAll(".artist"))
@@ -467,14 +477,14 @@ const r = rateOf(a);
 $("dRate").textContent = r && r.rate!== null? Math.round(r.rate * 100) + "%": "—";
 const dBar = $("dBar");
 dBar.classList.toggle("full", !!(r && r.rate === 1));
-dBar.firstElementChild.style.width = (r && r.rate!== null? Math.round(r.rate*100): 0) + "%";
+dBar.firstElementChild.style.transform = `scaleX(${r && r.rate!== null? r.rate: 0})`;
 $("dCounts").textContent = r
 ? `${r.heardCount} / ${r.total}曲を聴きました（未聴${r.unheardCount}曲）`
 : "カタログを取得すると制覇率が出ます";
 for (const b of document.querySelectorAll(".seg button"))
 b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
 const body = $("tabBody");
-if (!a.catalog){ body.innerHTML = `<p class="sub">まだカタログがありません。</p>`; return;}
+if (!a.catalog){ body.innerHTML = `<p class="sub">まだカタログがありません。上の「カタログを取得」を押すか、曲名リストを貼ってください。</p>`; return;}
 if (tab === "albums"){
 const rows = albumRates(a.catalog, listenedMap(a), state.merge, state.threshold);
 body.innerHTML = `<table><thead><tr><th>アルバム</th><th class="num">年</th>
@@ -487,7 +497,7 @@ return;
 }
 const items = sortTracks(tab === "unheard"? r.unheard: r.heard, state.trackSort);
 if (!items.length){
-body.innerHTML = `<p class="sub">${tab === "unheard"? "未聴曲はありません。全曲制覇です。": "まだ聴いた曲がありません。"}</p>`;
+body.innerHTML = `<p class="sub">${tab === "unheard"? "未聴曲はありません。全曲制覇です。": "まだ聴いた曲がありません。再生履歴を読み込むか、「聴いた」の基準を下げてみてください。"}</p>`;
 return;
 }
 body.innerHTML = `<ul class="tracks">` + items.map(x =>
@@ -550,7 +560,7 @@ return map;
 }
 async function importHistory(file){
 const bar = $("histProgress"); bar.classList.add("on");
-const fill = bar.querySelector("i"); fill.style.width = "5%";
+const fill = bar.querySelector("i"); fill.style.transform = "scaleX(.05)";
 setStatus("histStatus", "読み込んでいます…");
 try {
 const buf = await file.arrayBuffer();
@@ -563,7 +573,7 @@ const idx = aliasIndex();
 const listened = {};
 let entries = 0;
 for (let i = 0; i < files.length; i++){
-fill.style.width = Math.round(10 + 85 * i / files.length) + "%";
+fill.style.transform = `scaleX(${(10 + 85 * i / files.length)/100})`;
 setStatus("histStatus", `集計中… ${i + 1} / ${files.length} ファイル`);
 await new Promise(r => setTimeout(r, 0));
 let data;
@@ -587,12 +597,12 @@ state.listened = listened;
 const tracks = Object.values(listened).reduce((s, b) => s + Object.keys(b).length, 0);
 state.historyMeta = { entries, tracks, label: file.name};
 save(); renderAll();
-fill.style.width = "100%";
+fill.style.transform = "scaleX(1)";
 setStatus("histStatus", "読み込みました。次にアーティストを選んでカタログを取得してください。");
 } catch(err){
 setStatus("histStatus", err.message || "読み込みに失敗しました", true);
 } finally {
-setTimeout(() => { bar.classList.remove("on"); fill.style.width = "0";}, 600);
+setTimeout(() => { bar.classList.remove("on"); fill.style.transform = "scaleX(0)";}, 600);
 }
 }
 
@@ -666,7 +676,7 @@ let errors = 0;
 for (let i = 0; i < collections.length; i++){
 if (fetchAbort) throw new Error("取得を中止しました（途中までの結果は保存していません）");
 const c = collections[i];
-fill.style.width = Math.round(100 * (i + 1) / Math.max(1, collections.length)) + "%";
+fill.style.transform = `scaleX(${(i + 1) / Math.max(1, collections.length)})`;
 setStatus("dStatus", `取得中… ${i + 1} / ${collections.length} 作品（${songs.size}曲）`);
 try {
 const data = await itunesJson(
@@ -694,7 +704,7 @@ setStatus("dStatus", err.message || "取得に失敗しました", true);
 } finally {
 $("cancelBtn").hidden = true;
 $("fetchBtn").disabled = false;
-setTimeout(() => { bar.classList.remove("on"); fill.style.width = "0";}, 600);
+setTimeout(() => { bar.classList.remove("on"); fill.style.transform = "scaleX(0)";}, 600);
 }
 }
 
@@ -766,6 +776,7 @@ $("sortSel").value = state.sort;
 $("sortSel").addEventListener("change", e => {
 state.sort = e.target.value; save(); renderList();
 });
+$("addName").addEventListener("keydown", e => { if (e.isComposing || e.keyCode === 229) e.preventDefault();});
 $("addForm").addEventListener("submit", e => {
 e.preventDefault();
 const name = $("addName").value.trim();
