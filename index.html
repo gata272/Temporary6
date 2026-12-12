@@ -7,52 +7,60 @@
 <meta name="description" content="Spotifyの再生履歴とアーティストのカタログを突き合わせて、好きなアーティストの曲を何割聴いたかと、まだ聴いていない曲を表示します。">
 <style>
 :root{
---bg:#faf8f4; --surface:#ffffff; --ink:#1c1a17; --muted:#6f6a61;
---line:#e3ded3; --accent:#c73e1d; --accent-soft:#f6e3dc;
---glass:rgba(255,255,255,.62); --glass-line:rgba(28,26,23,.10);
---glass-hi:rgba(255,255,255,.65); --shadow:0 12px 32px rgba(60,45,30,.16);
+--bg:#faf8f4; --surface:#ffffff; --surface-2:#f3f0e8; --ink:#1c1a17; --muted:#6f6a61;
+--line:rgb(28 26 23/.08); --accent:#c73e1d; --accent-soft:#f6e3dc; --done:#406050;
+--glass:rgb(255 255 255/.55); --glass-line:rgb(255 255 255/.65);
+--glass-hi:rgb(255 255 255/.8);
+--shadow:0 12px 32px rgb(60 45 25/.14),0 2px 8px rgb(60 45 25/.08);
+--ease:cubic-bezier(.32,.72,.24,1);
 }
 @media (prefers-color-scheme:dark){
 :root{ --bg:#16140f; --surface:#201d17; --ink:#f0ece2; --muted:#a39c8d;
---line:#37332a; --accent:#e05a35; --accent-soft:#3a241c;
---glass:rgba(38,34,27,.58); --glass-line:rgba(240,236,226,.14);
---glass-hi:rgba(255,255,255,.16); --shadow:0 12px 32px rgba(0,0,0,.45);}
+--surface-2:#2a261e; --line:rgb(240 236 226/.1); --accent:#e05a35; --accent-soft:#3a241c; --done:#7fae94;
+--glass:rgb(44 40 32/.55); --glass-line:rgb(255 255 255/.14);
+--glass-hi:rgb(255 255 255/.22);
+--shadow:0 12px 32px rgb(0 0 0/.45),0 2px 8px rgb(0 0 0/.3);}
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *{transition:none!important}
+button:active,.dock a:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){
+.dock,.seg{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@supports not (backdrop-filter:blur(1px)){ .dock,.seg{background:var(--surface)}}
 body{margin:0;background:var(--bg);color:var(--ink);
 font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
 line-height:1.7;font-size:16px;font-variant-numeric:tabular-nums}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
 background:
-radial-gradient(560px 320px at 88% -60px, var(--accent-soft), transparent 70%),
-radial-gradient(480px 300px at -120px 42%, var(--accent-soft), transparent 70%);
-opacity:.55}
+radial-gradient(560px 380px at 85% -5%, rgb(199 62 29/.10), transparent 65%),
+radial-gradient(640px 440px at -10% 30%, rgb(214 164 65/.10), transparent 65%)}
 .wrap{max-width:880px;margin:0 auto;padding:40px 24px 128px}
-header{border-bottom:2px solid var(--ink);padding-bottom:24px}
-.kicker{font-size:12px;letter-spacing:.18em;color:var(--muted);margin:0 0 8px}
-h1{font-size:36px;line-height:1.25;margin:0;font-weight:700}
+header{padding-bottom:8px}
+h1{font-size:34px;line-height:1.25;margin:0;font-weight:600;letter-spacing:-.01em}
 .lede{color:var(--muted);margin:16px 0 0;max-width:38em}
 .note{font-size:13px;color:var(--muted);margin:8px 0 0;max-width:42em}
 section{margin-top:40px}
-h2{font-size:20px;margin:0 0 8px;line-height:1.4}
+h2{font-size:20px;margin:0 0 8px;line-height:1.4;font-weight:600;letter-spacing:-.01em}
 h3{font-size:16px;margin:24px 0 8px}
 .sub{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:42em}
-.drop{border:1.5px dashed var(--line);border-radius:16px;padding:24px;text-align:center;
-background:var(--surface);transition:border-color.2s ease,background.2s ease}
+.drop{border:1.5px dashed rgb(28 26 23/.18);border-radius:20px;padding:24px;text-align:center;
+background:var(--surface);transition:border-color.2s var(--ease),background.2s var(--ease)}
 .drop.over{border-color:var(--accent);background:var(--accent-soft)}
 .drop p{margin:0 0 16px;color:var(--muted);font-size:14px}
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:999px;
 border:1px solid var(--line);background:var(--surface);color:var(--ink);
-padding:8px 20px;transition:transform.15s ease,background.15s ease}
+padding:8px 20px;-webkit-tap-highlight-color:transparent;
+transition:transform.15s var(--ease),background.2s var(--ease)}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:default;transform:none}
-button.primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:600;
-box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(199,62,29,.28)}
+button.primary{background:rgb(199 62 29/.92);border-color:transparent;color:#fff;font-weight:600;
+backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);
+box-shadow:inset 0 1px 0 rgb(255 255 255/.45),inset 0 -1px 0 rgb(0 0 0/.12),
+0 10px 24px rgb(199 62 29/.28)}
 button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
 button.small{min-height:44px;padding:4px 16px;font-size:14px}
-input[type=text],select,textarea{font:inherit;color:var(--ink);background:var(--surface);
+input[type=text],select,textarea{font:inherit;color:var(--ink);background:var(--surface-2);
 border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px}
 textarea{width:100%;line-height:1.6;resize:vertical}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -60,7 +68,7 @@ textarea{width:100%;line-height:1.6;resize:vertical}
 .row.spread{justify-content:space-between}
 .progress{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:16px 0 8px;display:none}
 .progress.on{display:block}
-.progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width.2s ease}
+.progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width.25s var(--ease)}
 .status{font-size:14px;color:var(--muted);min-height:1.7em;margin:8px 0 0}
 .status.err{color:var(--accent)}
 .stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin:16px 0 0;font-size:14px;color:var(--muted)}
@@ -68,66 +76,79 @@ textarea{width:100%;line-height:1.6;resize:vertical}
 .controls{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin:16px 0}
 label.check{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;font-size:14px}
 label.check input{width:20px;height:20px;accent-color:var(--accent)}
-.seg{display:inline-flex;padding:4px;border-radius:999px;gap:4px;
+.seg{display:inline-flex;padding:3px;border-radius:999px;gap:2px;
 background:var(--glass);border:1px solid var(--glass-line);
 backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
-box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow)}
-.seg button{border:0;background:transparent;min-height:44px;padding:4px 20px;color:var(--muted)}
+box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgb(255 255 255/.12),
+0 4px 16px rgb(60 45 25/.08)}
+.seg button{border:0;background:transparent;min-height:44px;padding:4px 20px;color:var(--muted);
+font-weight:500;transition:background.2s var(--ease),color.2s var(--ease),transform.15s var(--ease)}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;
-box-shadow:0 2px 10px rgba(60,45,30,.14)}
-ul.artists{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+box-shadow:0 1px 4px rgb(60 45 25/.14),inset 0 1px 0 rgb(255 255 255/.7)}
+ul.artists{list-style:none;margin:0;padding:0 16px;background:var(--surface);
+border:1px solid var(--line);border-radius:20px}
 ul.artists li{border-bottom:1px solid var(--line)}
+ul.artists li:last-child{border-bottom:0}
 .artist{display:grid;grid-template-columns:1fr auto;gap:8px 16px;width:100%;text-align:left;
 border:0;border-radius:0;background:transparent;padding:16px 8px;min-height:44px}
-.artist:active{transform:none;background:var(--surface)}
-.artist.name{font-size:17px;font-weight:600}
-.artist.meta{font-size:13px;color:var(--muted)}
-.artist.rate{font-size:24px;font-weight:600;text-align:right;line-height:1.3}
-.artist.rate small{display:block;font-size:12px;color:var(--muted);font-weight:400}
-.bar{grid-column:1/-1;height:5px;border-radius:999px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
-.detail{border-top:2px solid var(--ink);padding-top:24px}
-.big{font-size:48px;font-weight:700;line-height:1.15}
+.artist{transition:background.15s var(--ease)}
+.artist:active{transform:none;background:var(--surface-2)}
+.artist .name{font-size:17px;font-weight:600}
+.artist .meta{font-size:13px;color:var(--muted)}
+.artist .rate{font-size:24px;font-weight:600;text-align:right;line-height:1.3;letter-spacing:-.01em}
+.artist .rate small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.bar{grid-column:1/-1;height:6px;border-radius:999px;background:var(--surface-2);
+box-shadow:inset 0 1px 2px rgb(28 26 23/.08);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px;
+box-shadow:inset 0 1px 0 rgb(255 255 255/.35);transition:width.4s var(--ease)}
+.bar.full i{background:var(--done)}
+.detailbar{height:8px;margin:8px 0 16px}
+.detail{border-top:1px solid var(--line);padding-top:24px}
+.big{font-size:48px;font-weight:600;line-height:1.15;letter-spacing:-.02em;margin:16px 0 0}
 .big small{font-size:16px;color:var(--muted);font-weight:400}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:400;font-size:12px}
 td.num,th.num{text-align:right;white-space:nowrap}
-ul.tracks{list-style:none;margin:0;padding:0}
+ul.tracks{list-style:none;margin:0;padding:8px 16px;background:var(--surface);
+border:1px solid var(--line);border-radius:20px}
+ul.tracks li:last-child{border-bottom:0}
 ul.tracks li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px;
 border-bottom:1px solid var(--line);font-size:15px}
-ul.tracks.alb{color:var(--muted);font-size:12px}
-ul.tracks.plays{color:var(--muted);font-size:13px;white-space:nowrap}
+ul.tracks .alb{color:var(--muted);font-size:12px}
+ul.tracks .plays{color:var(--muted);font-size:13px;white-space:nowrap}
 .cands{display:flex;flex-direction:column;gap:8px;margin:16px 0}
 .cands button{text-align:left;border-radius:16px;padding:12px 16px}
-.cands.g{color:var(--muted);font-size:13px}
+.cands .g{color:var(--muted);font-size:13px}
 details{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;-webkit-tap-highlight-color:transparent}
 footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;
 color:var(--muted);font-size:12px}
-.dock{position:fixed;left:50%;transform:translateX(-50%);
-bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;
-display:flex;gap:4px;padding:6px;border-radius:28px;max-width:calc(100vw - 32px);
+.dock{position:fixed;left:16px;right:16px;margin-inline:auto;width:fit-content;
+bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;
+display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;
+max-width:calc(100vw - 32px);
 background:var(--glass);border:1px solid var(--glass-line);
 backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
-box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow)}
+box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgb(255 255 255/.12),var(--shadow)}
 .dock a{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;
-padding:8px 16px;border-radius:22px;min-height:44px;font-size:14px;white-space:nowrap}
-.dock a:active{background:var(--surface)}
+padding:8px 16px;border-radius:999px;min-height:44px;font-size:14px;font-weight:500;
+white-space:nowrap;-webkit-tap-highlight-color:transparent;
+transition:background.2s var(--ease),transform.15s var(--ease)}
+.dock a:active{background:var(--surface);transform:scale(.96)}
 .dock svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;
 stroke-linecap:round;stroke-linejoin:round;flex:none}
-.dock.sum{color:var(--muted)}
+.dock .sum{color:var(--muted);font-size:13px;padding:0 12px;white-space:nowrap}
 @media (max-width:560px){
 .wrap{padding:24px 16px 128px}
 h1{font-size:30px}.big{font-size:40px}
-.dock a{padding:8px 12px}.dock.sum{display:none}
+.dock a{padding:8px 12px}.dock .sum{display:none}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-<p class="kicker">仮設工房</p>
 <h1>全曲制覇率</h1>
 <p class="lede">Spotifyの再生履歴と、好きなアーティストのカタログを突き合わせて、何割の曲を聴いたことがあるかと、まだ聴いていない曲を表示します。</p>
 <p class="note">再生履歴はこの端末の中だけで処理し、外部へ送信しません。カタログ取得のときだけ、アーティスト名をAppleのiTunes Search APIへ送ります。制覇率はApple Music（日本）のカタログが基準なので、Spotifyにしかない曲・Apple Musicにしかない曲の分だけずれます。</p>
@@ -185,6 +206,7 @@ h1{font-size:30px}.big{font-size:40px}
 <button class="ghost small" id="dClose" type="button">閉じる</button>
 </div>
 <p class="big"><span id="dRate">—</span> <small id="dCounts"></small></p>
+<div class="bar detailbar" id="dBar" aria-hidden="true"><i style="width:0%"></i></div>
 <p class="status" id="dStatus" role="status"></p>
 
 <h3>カタログ</h3>
@@ -210,10 +232,19 @@ h1{font-size:30px}.big{font-size:40px}
 </details>
 
 <h3>曲の一覧</h3>
+<div class="row" style="gap:8px 16px">
 <div class="seg" role="group" aria-label="表示切替">
 <button type="button" data-tab="unheard" aria-pressed="true">未聴</button>
 <button type="button" data-tab="heard" aria-pressed="false">聴いた</button>
 <button type="button" data-tab="albums" aria-pressed="false">アルバム別</button>
+</div>
+<label for="trackSort" class="small" style="color:var(--muted);font-size:14px">並び順</label>
+<select id="trackSort" aria-label="曲の並び順">
+<option value="catalog">カタログ順</option>
+<option value="album">アルバム順</option>
+<option value="year">発売年順</option>
+<option value="title">曲名順</option>
+</select>
 </div>
 <div id="tabBody" style="margin-top:16px"></div>
 <div class="row" style="margin-top:16px">
@@ -315,6 +346,14 @@ heard: r.heardCount, rate: r.rate});
 rows.sort((x, y) => String(x.year).localeCompare(String(y.year)) || x.album.localeCompare(y.album, "ja"));
 return rows;
 }
+function sortTracks(items, mode){
+const list = (items || []).slice();
+const by = (x,y) => String(x||"").localeCompare(String(y||""), "ja");
+if (mode === "album") list.sort((x,y) => by(x.a,y.a) || by(x.t,y.t));
+else if (mode === "year") list.sort((x,y) => by(x.y,y.y) || by(x.a,y.a) || by(x.t,y.t));
+else if (mode === "title") list.sort((x,y) => by(x.t,y.t));
+return list;
+}
 /*CORE-END*/
 
 const DEFAULT_ARTISTS = [
@@ -334,7 +373,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 let state = load() || {
 artists: DEFAULT_ARTISTS.map(([name, aliases]) =>
 ({ name, aliases, artistId: null, artistName: "", catalog: null, fetchedAt: null, mode: null})),
-merge: true, threshold: 30000, sort: "default",
+merge: true, threshold: 30000, sort: "default", trackSort: "catalog",
 listened: {}, // artistName -> { rawTitle: [plays, maxMs]}
 historyMeta: null
 };
@@ -403,7 +442,7 @@ const width = r && r.rate!== null? Math.round(r.rate * 100): 0;
 return `<li><button type="button" class="artist" data-name="${esc(a.name)}">
 <span><span class="name">${esc(a.name)}</span><br><span class="meta">${esc(meta)}</span></span>
 <span class="rate">${rate}<small>制覇率</small></span>
-<span class="bar" aria-hidden="true"><i style="width:${width}%"></i></span>
+<span class="bar${width===100?" full":""}" aria-hidden="true"><i style="width:${width}%"></i></span>
 </button></li>`;
 }).join("");
 for (const btn of document.querySelectorAll(".artist"))
@@ -426,6 +465,9 @@ const a = artistByName(selected);
 if (!a) return;
 const r = rateOf(a);
 $("dRate").textContent = r && r.rate!== null? Math.round(r.rate * 100) + "%": "—";
+const dBar = $("dBar");
+dBar.classList.toggle("full", !!(r && r.rate === 1));
+dBar.firstElementChild.style.width = (r && r.rate!== null? Math.round(r.rate*100): 0) + "%";
 $("dCounts").textContent = r
 ? `${r.heardCount} / ${r.total}曲を聴きました（未聴${r.unheardCount}曲）`
 : "カタログを取得すると制覇率が出ます";
@@ -443,7 +485,7 @@ rows.map(x => `<tr><td>${esc(x.album)}</td><td class="num">${esc(x.year)}</td>
 `</tbody></table>`;
 return;
 }
-const items = tab === "unheard"? r.unheard: r.heard;
+const items = sortTracks(tab === "unheard"? r.unheard: r.heard, state.trackSort);
 if (!items.length){
 body.innerHTML = `<p class="sub">${tab === "unheard"? "未聴曲はありません。全曲制覇です。": "まだ聴いた曲がありません。"}</p>`;
 return;
@@ -665,7 +707,7 @@ setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function unheardList(){
 const a = artistByName(selected);
-return a && a.catalog? rateOf(a).unheard: [];
+return a && a.catalog? sortTracks(rateOf(a).unheard, state.trackSort): [];
 }
 function loadDemo(){
 const demo = {
@@ -739,6 +781,10 @@ openDetail(name);
 $("dClose").addEventListener("click", () => { $("detail").hidden = true; selected = null;});
 for (const b of document.querySelectorAll(".seg button"))
 b.addEventListener("click", () => { tab = b.dataset.tab; renderDetail();});
+$("trackSort").value = state.trackSort || "catalog";
+$("trackSort").addEventListener("change", e => {
+state.trackSort = e.target.value; save(); renderDetail();
+});
 $("fetchBtn").addEventListener("click", () => {
 const a = artistByName(selected);
 if (a) fetchCatalog(a, $("fetchMode").value);
